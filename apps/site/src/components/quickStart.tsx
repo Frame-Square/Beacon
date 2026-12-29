@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js';
+import { createSignal, For } from 'solid-js';
 import TabList from './tabList';
 
 type Method = 'docker' | 'compose' | 'source';
@@ -94,7 +94,10 @@ export default function QuickStart() {
           tabindex="0"
           class="min-h-[13rem] overflow-x-auto p-5 font-mono text-[13px] leading-7 -outline-offset-2 sm:p-6 sm:text-sm sm:leading-7"
         >
-          <pre><code>{SNIPPETS[method()]}</code></pre>
+          {/* Recreated for each method so the snippet fades in. */}
+          <For each={[method()]}>
+            {(current) => <pre class="fade-in"><code>{SNIPPETS[current]}</code></pre>}
+          </For>
         </div>
       </div>
       <div class="lg:col-span-2" data-reveal>

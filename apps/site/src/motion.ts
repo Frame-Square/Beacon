@@ -1,12 +1,12 @@
-import { createSignal, onSettled } from 'solid-js';
+import { createEffect, createSignal, onSettled } from 'solid-js';
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Counts up while `ref` is on screen, then stops at `maxTicks` so nothing runs forever.
- * With reduced motion it never ticks.
+ * With reduced motion it never ticks. `enabled` can pause it, e.g. for a hidden tab.
  */
-export function createTicker(intervalMs: number, maxTicks: number) {
+export function createTicker(intervalMs: number, maxTicks: number, enabled: () => boolean = () => true) {
   const [tick, setTick] = createSignal(0);
   let element: HTMLElement | undefined;
 
@@ -23,7 +23,7 @@ export function createTicker(intervalMs: number, maxTicks: number) {
       stop();
       if (!entry.isIntersecting || count >= maxTicks) return;
       timer = setInterval(() => {
-        if (document.hidden) return;
+        if (document.hidden || !enabled()) return;
         count += 1;
         setTick(count);
         if (count >= maxTicks) stop();
@@ -38,6 +38,36 @@ export function createTicker(intervalMs: number, maxTicks: number) {
   });
 
   return { tick, ref: (el: HTMLElement) => { element = el; } };
+}
+
+/**
+ * Position of a highlight that slides between tabs. Put `ref` on the positioned tab container and
+ * `data-tab` on each tab.
+ */
+export function createTabIndicator(active: () => string) {
+  const [style, setStyle] = createSignal<{ width: string; transform: string }>();
+  let container: HTMLElement | undefined;
+  let current = '';
+
+  const place = () => {
+    const tab = container?.querySelector<HTMLElement>(`[data-tab="${current}"]`);
+    if (tab) setStyle({ width: `${tab.offsetWidth}px`, transform: `translateX(${tab.offsetLeft}px)` });
+  };
+
+  createEffect(active, (value) => {
+    current = value;
+    place();
+  });
+
+  // Tab widths change when the web font loads and at breakpoints.
+  onSettled(() => {
+    if (!container) return;
+    const observer = new ResizeObserver(place);
+    observer.observe(container);
+    return () => observer.disconnect();
+  });
+
+  return { style, ref: (el: HTMLElement) => { container = el; } };
 }
 
 /** Reveals every `[data-reveal]` element the first time it scrolls into view. Styled in index.css. */

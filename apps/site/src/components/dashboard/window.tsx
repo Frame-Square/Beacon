@@ -1,5 +1,7 @@
-import { Match, Switch, type Component } from 'solid-js';
+import { Show, type Component } from 'solid-js';
+import type { JSX } from '@solidjs/web/jsx-runtime';
 import { VERSION } from '../../links';
+import { createTabIndicator } from '../../motion';
 import { ContainerIcon, LayersIcon, NetworkIcon, VolumeIcon } from '../icons';
 import InfoView from './info';
 import LogsView from './logs';
@@ -50,7 +52,7 @@ function Rail() {
 
 function ContainersPanel() {
   return (
-    <div class="hidden w-64 shrink-0 p-2 lg:block">
+    <div class="hidden w-64 shrink-0 p-2 lg:block xl:w-72">
       <div class="flex items-start justify-between border-b border-line pb-3">
         <div>
           <p class="text-sm font-bold text-white">Containers</p>
@@ -75,8 +77,25 @@ function ContainersPanel() {
   );
 }
 
+/** Keeps every view mounted so switching can cross-fade, sliding in the direction of the tab. */
+function ViewLayer(props: { value: DashboardView; active: DashboardView; children: JSX.Element }) {
+  const position = (view: DashboardView) => DETAIL_TABS.findIndex((tab) => tab.value === view);
+  const side = () => Math.sign(position(props.value) - position(props.active));
+
+  return (
+    <div
+      class={['view-layer', side() === 0 ? 'is-active' : '']}
+      style={{ '--slide': `${side() * 28}px` }}
+    >
+      {props.children}
+    </div>
+  );
+}
+
 /** Replica of the Beacon dashboard with sample containers. Exposed to screen readers as one image. */
 export default function DashboardWindow(props: { view: DashboardView }) {
+  const indicator = createTabIndicator(() => props.view);
+
   return (
     <div
       role="img"
@@ -92,7 +111,7 @@ export default function DashboardWindow(props: { view: DashboardView }) {
         <span class="absolute left-1/2 -translate-x-1/2 text-xs text-neutral-400">localhost:8000</span>
       </div>
 
-      <div class="flex h-[460px] sm:h-[540px]">
+      <div class="flex h-[500px] sm:h-[600px] lg:h-[700px]">
         <Rail />
         <ContainersPanel />
         <div class="flex min-w-0 flex-1 flex-col gap-1 p-1.5">
@@ -114,12 +133,16 @@ export default function DashboardWindow(props: { view: DashboardView }) {
               </span>
             </div>
             <div class="mt-2 flex items-center justify-between gap-2">
-              <div class="flex rounded-md bg-base p-1 text-xs">
+              <div ref={indicator.ref} class="relative flex rounded-md bg-base p-1 text-xs">
+                <Show when={indicator.style()}>
+                  {(style) => <span class="tab-indicator inset-y-1 rounded" style={style()} />}
+                </Show>
                 {DETAIL_TABS.map((tab) => (
                   <span
+                    data-tab={tab.value}
                     class={[
-                      'rounded px-2 py-1 sm:px-3',
-                      tab.value === props.view ? 'bg-raised text-white' : 'text-neutral-500',
+                      'relative rounded px-2 py-1 transition-colors duration-300 sm:px-3',
+                      tab.value === props.view ? 'text-white' : 'text-neutral-500',
                     ]}
                   >
                     {tab.label}
@@ -128,8 +151,8 @@ export default function DashboardWindow(props: { view: DashboardView }) {
               </div>
               <div
                 class={[
-                  'rounded-md bg-base p-1 text-xs',
-                  props.view === 'logs' ? 'hidden sm:flex' : 'hidden',
+                  'hidden rounded-md bg-base p-1 text-xs transition-opacity duration-300 sm:flex',
+                  props.view === 'logs' ? 'opacity-100' : 'opacity-0',
                 ]}
               >
                 <span class="rounded bg-raised px-3 py-1 text-white">Local</span>
@@ -137,12 +160,14 @@ export default function DashboardWindow(props: { view: DashboardView }) {
               </div>
             </div>
             <div class="relative mt-2 min-h-0 flex-1 overflow-hidden rounded-md bg-base">
-              <Switch>
-                <Match when={props.view === 'logs'}><LogsView /></Match>
-                <Match when={props.view === 'stats'}><StatsView /></Match>
-                <Match when={props.view === 'processes'}><ProcessesView /></Match>
-                <Match when={props.view === 'info'}><InfoView /></Match>
-              </Switch>
+              <ViewLayer value="info" active={props.view}><InfoView /></ViewLayer>
+              <ViewLayer value="stats" active={props.view}>
+                <StatsView paused={props.view !== 'stats'} />
+              </ViewLayer>
+              <ViewLayer value="logs" active={props.view}>
+                <LogsView paused={props.view !== 'logs'} />
+              </ViewLayer>
+              <ViewLayer value="processes" active={props.view}><ProcessesView /></ViewLayer>
             </div>
           </div>
         </div>
