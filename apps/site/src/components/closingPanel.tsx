@@ -5,7 +5,7 @@ export default function ClosingPanel() {
   return (
     <section aria-labelledby="closing-title" class="border-t border-line p-3 sm:p-10">
       <div class="relative isolate overflow-hidden rounded-3xl border border-line px-5 pt-16 pb-44 text-center sm:pt-24 sm:pb-56" data-reveal="scale">
-        <GlowField class="-z-10" center={0.56} edge={1} />
+        <GlowField class="-z-10" center={0.56} edge={0.9} />
         <h2 id="closing-title" class="heading mx-auto max-w-[20ch]">
           Point Beacon at your Docker socket
         </h2>

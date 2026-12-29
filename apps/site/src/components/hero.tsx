@@ -1,9 +1,13 @@
 import { createSignal } from 'solid-js';
 import { LINKS, VERSION } from '../links';
+import CopyButton from './copyButton';
 import DashboardWindow, { type DashboardView } from './dashboard/window';
 import GlowField from './glowField';
 import { ChevronIcon, GitHubIcon } from './icons';
 import TabList from './tabList';
+
+const INSTALL_COMMAND =
+  'docker run -d --name beacon -p 8000:8000 -v /var/run/docker.sock:/var/run/docker.sock ssshashank/beacon:latest';
 
 const VIEWS: ReadonlyArray<{ value: DashboardView; label: string }> = [
   { value: 'info', label: 'Info' },
@@ -17,9 +21,9 @@ export default function Hero() {
 
   return (
     <section class="relative isolate -mt-16 overflow-hidden pt-16">
-      <GlowField class="hero-glow -z-10" center={0.72} edge={1} />
+      <GlowField class="hero-glow -z-10" center={0.7} edge={0.9} />
 
-      <div class="mx-auto max-w-[1200px] px-5 pt-16 text-center sm:px-10 sm:pt-24">
+      <div class="mx-auto max-w-[1200px] px-5 pt-16 text-center sm:px-10 sm:pt-20">
         <a
           href={LINKS.releases}
           target="_blank"
@@ -36,7 +40,17 @@ export default function Hero() {
           Beacon is an open-source dashboard for Docker. Live logs, stats, files and processes,
           served from one small container.
         </p>
-        <div class="enter mt-8 flex flex-wrap justify-center gap-3 [animation-delay:240ms]">
+        <div class="enter mx-auto mt-8 flex max-w-[34rem] items-center gap-3 rounded-lg border border-white/10 bg-[#121317] py-2 pr-2 pl-4 text-left text-sm [animation-delay:240ms]">
+          <code class="min-w-0 flex-1 truncate" title={INSTALL_COMMAND}>
+            <span class="mr-2 font-bold text-accent select-none" aria-hidden="true">$</span>
+            {INSTALL_COMMAND}
+          </code>
+          <CopyButton
+            text={INSTALL_COMMAND}
+            class="rounded-md bg-white/10 px-3 py-1.5 font-medium hover:bg-white/20"
+          />
+        </div>
+        <div class="enter mt-6 flex flex-wrap justify-center gap-3 [animation-delay:320ms]">
           <a href="#quickstart" class="button-primary">Get started</a>
           <a href={LINKS.github} target="_blank" rel="noopener" class="button-glass">
             <GitHubIcon size={17} />
