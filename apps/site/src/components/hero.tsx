@@ -1,132 +1,77 @@
 import { createSignal } from 'solid-js';
-import HeroDemo from './heroDemo';
-import { ATMOSPHERIC_GRADIENTS, STIPPLE_NOISE_SVG } from './patterns';
+import { LINKS, VERSION } from '../links';
+import CopyButton from './copyButton';
+import DashboardWindow, { type DashboardView } from './dashboard/window';
+import GlowField from './glowField';
+import { ChevronIcon, GitHubIcon } from './icons';
+import TabList from './tabList';
 
-const DOCKER_COMMAND = 'docker run -d --name beacon -p 8000:8000 -v /var/run/docker.sock:/var/run/docker.sock ssshashank/beacon:latest';
+const INSTALL_COMMAND =
+  'docker run -d --name beacon -p 8000:8000 -v /var/run/docker.sock:/var/run/docker.sock ssshashank/beacon:latest';
+
+const VIEWS: ReadonlyArray<{ value: DashboardView; label: string }> = [
+  { value: 'info', label: 'Info' },
+  { value: 'stats', label: 'Stats' },
+  { value: 'logs', label: 'Logs' },
+  { value: 'processes', label: 'Processes' },
+];
 
 export default function Hero() {
-  const [mode, setMode] = createSignal<'containers' | 'logs'>('containers');
-  const [copied, setCopied] = createSignal(false);
-
-  const copyCommand = () => {
-    navigator.clipboard.writeText(DOCKER_COMMAND);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const [view, setView] = createSignal<DashboardView>('stats');
 
   return (
-    <section class="relative pt-24 pb-16 md:pt-32 md:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      {/* Editorial Headline & Value Summary */}
-      <div class="text-center max-w-3xl mx-auto">
-        {/* Badge */}
-        <div class="inline-flex items-center gap-2 rounded-sm bg-white/5 px-3 py-1 text-[11px] font-medium text-neutral-300 shadow-sm">
-          <span class="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Zero-Config</span>
-          <span class="text-neutral-600">•</span>
-          <span class="text-neutral-300">Real-time Telemetry</span>
-          <span class="text-neutral-600">•</span>
-          <span class="text-neutral-400">Single Binary</span>
-        </div>
+    <section class="relative isolate -mt-16 overflow-hidden pt-16">
+      <GlowField class="hero-glow -z-10" center={0.7} edge={0.9} />
 
-        {/* Crisp Modern Headline */}
-        <h1 class="mt-6 text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold leading-[1.12] tracking-tight text-white">
-          All-in-one Docker monitoring, built for simplicity.
+      <div class="mx-auto max-w-[1200px] px-5 pt-16 text-center sm:px-10 sm:pt-20">
+        <a
+          href={LINKS.releases}
+          target="_blank"
+          rel="noopener"
+          class="enter inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/5 py-1.5 pr-3 pl-3.5 text-sm text-neutral-300 transition-colors hover:text-ink"
+        >
+          {VERSION} is out
+          <ChevronIcon size={14} />
+        </a>
+        <h1 class="enter mx-auto mt-7 max-w-[14ch] sm:max-w-[21ch] text-[clamp(2.75rem,7.4vw,5.5rem)] leading-[1.02] font-medium tracking-[-0.03em] text-balance [animation-delay:80ms]">
+          See what your containers are doing
         </h1>
-
-        {/* Subtitle */}
-        <p class="mt-4 text-sm sm:text-base leading-relaxed text-[#a1a1aa] max-w-xl mx-auto">
-          Inspect containers, stream real-time logs, and monitor host resource utilization—all with a single lightweight container without bloated agents.
+        <p class="enter mx-auto mt-6 max-w-[35rem] text-base leading-relaxed text-neutral-300 [animation-delay:160ms] sm:text-lg">
+          Beacon is an open-source dashboard for Docker. Live logs, stats, files and processes,
+          served from one small container.
         </p>
-
-        {/* One-click Docker run command */}
-        <div class="mt-7 max-w-lg mx-auto flex items-center justify-between gap-2 rounded-sm bg-[#12141a] px-3.5 py-2 text-left shadow-lg">
-          <span class="font-mono text-[11px] text-[#e4e4e7] truncate">
-            <span class="text-blue-400 select-none mr-1.5 font-bold">$</span>
-            {DOCKER_COMMAND}
-          </span>
-          <button
-            type="button"
-            onClick={copyCommand}
-            class="shrink-0 rounded-sm bg-white/10 px-2.5 py-1 text-[11px] font-medium text-neutral-200 hover:text-white hover:bg-white/20 transition cursor-pointer"
-          >
-            {copied() ? 'Copied! ✓' : 'Copy'}
-          </button>
+        <div class="enter mx-auto mt-8 flex max-w-[34rem] items-center gap-3 rounded-lg border border-white/10 bg-[#121317] py-2 pr-2 pl-4 text-left text-sm [animation-delay:240ms]">
+          <code class="min-w-0 flex-1 truncate" title={INSTALL_COMMAND}>
+            <span class="mr-2 font-bold text-accent select-none" aria-hidden="true">$</span>
+            {INSTALL_COMMAND}
+          </code>
+          <CopyButton
+            text={INSTALL_COMMAND}
+            class="rounded-md bg-white/10 px-3 py-1.5 font-medium hover:bg-white/20"
+          />
+        </div>
+        <div class="enter mt-6 flex flex-wrap justify-center gap-3 [animation-delay:320ms]">
+          <a href="#quickstart" class="button-primary">Get started</a>
+          <a href={LINKS.github} target="_blank" rel="noopener" class="button-glass">
+            <GitHubIcon size={17} />
+            View on GitHub
+          </a>
         </div>
       </div>
 
-      {/* Segmented Mode Switcher */}
-      <div class="mt-12 mb-5 flex justify-center">
-        <div class="inline-flex rounded-sm bg-[#12141a] p-1 shadow-md">
-          <button
-            type="button"
-            onClick={() => setMode('containers')}
-            class={`rounded-sm px-4 py-1.5 text-xs font-medium transition cursor-pointer ${
-              mode() === 'containers'
-                ? 'bg-white text-neutral-950 font-bold shadow-sm'
-                : 'text-neutral-400 hover:text-white'
-            }`}
-          >
-            Live Containers
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('logs')}
-            class={`rounded-sm px-4 py-1.5 text-xs font-medium transition cursor-pointer ${
-              mode() === 'logs'
-                ? 'bg-white text-neutral-950 font-bold shadow-sm'
-                : 'text-neutral-400 hover:text-white'
-            }`}
-          >
-            Real-time Logs
-          </button>
+      <div class="enter-window mx-auto max-w-[1400px] px-3 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-28">
+        <div class="mx-auto mb-4 w-fit rounded-full border border-white/10 bg-base/90 p-1">
+          <TabList label="Dashboard views" idPrefix="view" tabs={VIEWS} value={view()} onChange={setView} />
         </div>
-      </div>
-
-      {/* Showcase Frame with Soft Cosmos Particulate & Analog Stipple Texture (Pinterest/Cosmos Reference) */}
-      <div class="relative w-full overflow-hidden rounded-sm bg-[#090a0f] p-2 sm:p-3 lg:p-4 shadow-2xl shadow-black/80">
-        {/* Soft Cosmos Particulate Gradient (Warm Copper / Cobalt Indigo Glow) */}
         <div
-          class="absolute inset-0 pointer-events-none"
-          style={{
-            background: ATMOSPHERIC_GRADIENTS.heroCosmosParticulate,
-          }}
-        />
-
-        {/* Soft Micro-Stipple Analog Particle Grain (Zero Sharp/Harsh Dots) */}
-        <div
-          class="absolute inset-0 pointer-events-none mix-blend-screen opacity-20"
-          style={{
-            'background-image': STIPPLE_NOISE_SVG,
-            'background-size': '180px 180px',
-            'mask-image': 'radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 85%)',
-            '-webkit-mask-image': 'radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 85%)',
-          }}
-        />
-
-        {/* Ambient Subtle Vignette & Glow */}
-        <div class="absolute inset-0 bg-radial from-transparent via-[#090a0f]/20 to-[#090a0f]/75 pointer-events-none" />
-
-        {/* Centered Elevated Mockup Card */}
-        <div class="relative z-10 w-full rounded-sm bg-[#0b0c0f] shadow-[0_25px_60px_rgba(0,0,0,0.7)] overflow-hidden">
-          <HeroDemo mode={mode()} />
+          id="view-panel"
+          role="tabpanel"
+          aria-labelledby={`view-${view()}`}
+          tabindex="0"
+          class="rounded-xl"
+        >
+          <DashboardWindow view={view()} />
         </div>
-      </div>
-
-      {/* Technology Bar */}
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2.5 text-xs font-mono text-neutral-400">
-        <span class="text-neutral-500 uppercase tracking-wider text-[10px]">Engine Stack</span>
-        <span class="flex items-center gap-1.5 hover:text-white transition">
-          <span class="size-1.5 rounded-full bg-blue-500" /> Docker Engine API
-        </span>
-        <span class="flex items-center gap-1.5 hover:text-white transition">
-          <span class="size-1.5 rounded-full bg-orange-500" /> Rust (Axum)
-        </span>
-        <span class="flex items-center gap-1.5 hover:text-white transition">
-          <span class="size-1.5 rounded-full bg-sky-500" /> SolidJS
-        </span>
-        <span class="flex items-center gap-1.5 hover:text-white transition">
-          <span class="size-1.5 rounded-full bg-emerald-500" /> Unix Sockets
-        </span>
       </div>
     </section>
   );

@@ -1,59 +1,80 @@
+import { LINKS } from '../links';
+import FrameSquareLogo from './frameSquareLogo';
+import Logo from './logo';
+
+const COLUMNS = [
+  {
+    title: 'Product',
+    links: [
+      { href: '#features', label: 'Features' },
+      { href: '#hosts', label: 'Hosts' },
+      { href: '#quickstart', label: 'Quick start' },
+      { href: '#faq', label: 'FAQ' },
+    ],
+  },
+  {
+    title: 'Developers',
+    links: [
+      { href: LINKS.docs, label: 'Docs' },
+      { href: LINKS.api, label: 'API overview' },
+      { href: LINKS.dockerHub, label: 'Docker Hub' },
+      { href: LINKS.dockerApi, label: 'Docker API' },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { href: LINKS.github, label: 'GitHub' },
+      { href: LINKS.releases, label: 'Releases' },
+      { href: LINKS.issues, label: 'Issues' },
+      { href: LINKS.license, label: 'License' },
+    ],
+  },
+];
+
 export default function Footer() {
   return (
-    <footer class="bg-[#060709] pt-16 pb-12 text-[#a1a1aa]">
-      <div class="mx-auto max-w-7xl px-6 lg:px-8">
-        <div class="grid gap-10 md:grid-cols-4 pb-12">
-          {/* Col 1 */}
-          <div class="md:col-span-2">
-            <div class="flex items-center gap-2.5">
-              <div class="flex size-7 items-center justify-center rounded-sm bg-white text-neutral-950 font-extrabold text-xs shadow-md">
-                B
-              </div>
-              <span class="text-base font-semibold tracking-tight text-white">Beacon</span>
-            </div>
-            <p class="mt-4 max-w-sm text-sm text-[#a1a1aa] leading-relaxed">
-              Lightweight, real-time Docker container monitoring and log viewer. Single-container zero-config architecture built on Rust and SolidJS.
+    <footer class="overflow-hidden border-t border-line">
+      <div class="mx-auto max-w-[1200px] px-8 sm:px-16 lg:px-10">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-12 py-16 sm:grid-cols-3 sm:py-20 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+          <div class="col-span-2 sm:col-span-3 lg:col-span-1">
+            <Logo />
+            <p class="mt-4 max-w-[17rem] leading-relaxed text-muted">
+              A small, open-source dashboard for Docker, built with Rust and SolidJS.
             </p>
-            <div class="mt-5 flex gap-2 text-[11px] text-neutral-400 font-mono">
-              <span class="rounded-sm bg-white/5 px-2 py-0.5">MIT Licensed</span>
-              <span class="rounded-sm bg-white/5 px-2 py-0.5">Zero-Config</span>
-            </div>
           </div>
-
-          {/* Col 2 */}
-          <div>
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Product</h4>
-            <ul class="mt-4 flex flex-col gap-2.5 text-sm text-[#a1a1aa]">
-              <li><a href="/containers" class="hover:text-white no-underline transition">Dashboard</a></li>
-              <li><a href="#features" class="hover:text-white no-underline transition">Features</a></li>
-              <li><a href="#architecture" class="hover:text-white no-underline transition">Architecture</a></li>
-              <li><a href="#quickstart" class="hover:text-white no-underline transition">Quick Start</a></li>
-            </ul>
-          </div>
-
-          {/* Col 3 */}
-          <div>
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Resources</h4>
-            <ul class="mt-4 flex flex-col gap-2.5 text-sm text-[#a1a1aa]">
-              <li><a href="https://github.com/ssshashank/Beacon" target="_blank" class="hover:text-white no-underline transition">GitHub</a></li>
-              <li><a href="https://docs.docker.com/engine/api/" target="_blank" class="hover:text-white no-underline transition">Docker API</a></li>
-              <li><a href="#quickstart" class="hover:text-white no-underline transition">Quick Start</a></li>
-              <li><a href="#faq" class="hover:text-white no-underline transition">FAQ</a></li>
-            </ul>
-          </div>
+          {COLUMNS.map((column) => (
+            <nav aria-label={column.title}>
+              <h2 class="text-sm font-medium">{column.title}</h2>
+              <ul class="mt-4 space-y-3 text-sm">
+                {column.links.map((link) => {
+                  const external = !link.href.startsWith('#');
+                  return (
+                    <li>
+                      <a
+                        href={link.href}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener' : undefined}
+                        class="text-muted transition-colors hover:text-ink"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          ))}
         </div>
-
-        {/* Bottom row */}
-        <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-xs text-neutral-500 font-mono">
-          <p>© 2026 Beacon. All rights reserved.</p>
-          <p>Powered by Rust (Axum) and SolidJS.</p>
-        </div>
-
-        {/* Massive Editorial Watermark */}
-        <div class="mt-12 overflow-hidden text-center select-none pointer-events-none">
-          <span class="inline-block whitespace-nowrap font-extrabold tracking-widest text-white/[0.04] text-[8.5vw] md:text-[9.5vw] leading-none">
-            BEACON
-          </span>
+      </div>
+      <p class="wordmark" aria-hidden="true">Beacon</p>
+      <div class="relative border-t border-line bg-base">
+        <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-4 px-8 py-7 text-sm text-muted sm:px-16 lg:px-10">
+          <span>© 2026 Beacon</span>
+          <p class="flex items-center gap-3">
+            Made by
+            <FrameSquareLogo class="h-6 w-auto text-ink" />
+          </p>
         </div>
       </div>
     </footer>
