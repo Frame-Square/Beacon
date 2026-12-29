@@ -1,12 +1,20 @@
-import Navbar from './navbar';
-import Hero from './hero';
-import Features from './features';
-import Hosts from './hosts';
-import QuickStart from './quickStart';
+import { onSettled } from 'solid-js';
+import { observeReveals } from '../motion';
+import Api from './api';
+import ClosingPanel from './closingPanel';
 import FAQ from './faq';
+import Features from './features';
 import Footer from './footer';
+import Hero from './hero';
+import Hosts from './hosts';
+import Logs from './logs';
+import Navbar from './navbar';
+import QuickStart from './quickStart';
+import Stats from './stats';
 
 export default function LandingPage() {
+  onSettled(observeReveals);
+
   return (
     <div class="overflow-x-clip">
       <a
@@ -16,12 +24,18 @@ export default function LandingPage() {
         Skip to content
       </a>
       <Navbar />
-      <main id="main" class="frame">
+      <main id="main">
         <Hero />
-        <Features />
-        <Hosts />
-        <QuickStart />
-        <FAQ />
+        <div class="frame border-t border-line">
+          <Logs />
+          <Features />
+          <Stats />
+          <Hosts />
+          <Api />
+          <QuickStart />
+          <FAQ />
+          <ClosingPanel />
+        </div>
       </main>
       <Footer />
     </div>

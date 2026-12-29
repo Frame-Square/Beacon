@@ -1,4 +1,5 @@
-import { createSignal, For, onSettled } from 'solid-js';
+import { For } from 'solid-js';
+import { createTicker, prefersReducedMotion } from '../../motion';
 
 type Level = 'info' | 'warn' | 'error';
 
@@ -49,27 +50,13 @@ const LINES: LogLine[] = SCRIPT.map(([time, level, message], i) => ({
 const INITIAL_LINES = 13;
 const LINE_INTERVAL_MS = 1400;
 
-export default function LogsView() {
-  const [count, setCount] = createSignal(INITIAL_LINES);
-
-  // Play the rest of the script once, then stop. Reduced motion shows it all straight away.
-  onSettled(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setCount(LINES.length);
-      return;
-    }
-    const timer = setInterval(() => {
-      if (document.hidden) return;
-      setCount((n) => {
-        if (n + 1 >= LINES.length) clearInterval(timer);
-        return Math.min(n + 1, LINES.length);
-      });
-    }, LINE_INTERVAL_MS);
-    return () => clearInterval(timer);
-  });
+/** `compact` hides the date, for windows too narrow to fit it. */
+export default function LogsView(props: { compact?: boolean }) {
+  const { tick, ref } = createTicker(LINE_INTERVAL_MS, LINES.length - INITIAL_LINES);
+  const count = () => (prefersReducedMotion() ? LINES.length : INITIAL_LINES + tick());
 
   return (
-    <div class="absolute inset-0 flex flex-col justify-end p-2 sm:p-3">
+    <div ref={ref} class="absolute inset-0 flex flex-col justify-end p-2 sm:p-3">
       <For each={LINES.slice(0, count())}>
         {(line) => (
           <div class={['flex shrink-0 items-start py-1 leading-snug', line.index > INITIAL_LINES ? 'log-new' : '']}>
@@ -79,10 +66,8 @@ export default function LogsView() {
             <span class="shrink-0 rounded border border-green-500/40 bg-green-500/10 px-1.5 text-[11px] font-medium tracking-wider text-green-400">
               STDOUT
             </span>
-            <span class="ml-2 hidden shrink-0 text-xs text-neutral-500 tabular-nums xl:block">
-              29/12/2026 {line.time}
-            </span>
-            <span class="ml-2 hidden shrink-0 text-xs text-neutral-500 tabular-nums sm:block xl:hidden">
+            <span class="ml-2 hidden shrink-0 text-xs text-neutral-500 tabular-nums sm:block">
+              <span class={props.compact ? 'hidden' : 'hidden xl:inline'}>29/12/2026 </span>
               {line.time}
             </span>
             <span class={['mx-2.5 min-h-[18px] w-0.5 shrink-0 self-stretch rounded-full', LEVELS[line.level].bar]} />

@@ -83,7 +83,7 @@ interface FeatureCardProps {
 
 function FeatureCard(props: FeatureCardProps) {
   return (
-    <article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-[#111113] to-base">
+    <article data-reveal class="card-glow flex flex-col overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-[#111113] to-base">
       <div aria-hidden="true" class="fade-b h-72 overflow-hidden px-5 pt-8 font-mono text-[13px] select-none sm:h-80 sm:px-8 sm:pt-10">
         {props.visual}
       </div>
@@ -98,11 +98,11 @@ function FeatureCard(props: FeatureCardProps) {
 
 export default function Features() {
   return (
-    <section id="features" aria-labelledby="features-title" class="border-t border-line px-5 py-20 sm:px-10 sm:py-32">
-      <h2 id="features-title" class="heading max-w-[18ch]">
+    <section aria-labelledby="features-title" class="border-t border-line px-5 py-20 sm:px-10 sm:py-32">
+      <h2 data-reveal id="features-title" class="heading max-w-[30ch]">
         Find the problem, then fix it
       </h2>
-      <p class="mt-5 max-w-[36rem] text-lg leading-relaxed text-muted">
+      <p data-reveal class="mt-5 max-w-[36rem] text-lg leading-relaxed text-muted">
         The log line tells you what broke. From the same page you can check the config file and stop
         or start the container, without opening a terminal.
       </p>
