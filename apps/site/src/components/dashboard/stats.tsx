@@ -50,8 +50,8 @@ const Percent = (props: { value: number }) => (
   </span>
 );
 
-export default function StatsView() {
-  const { tick, ref } = createTicker(READING_MS, LIVE_READINGS);
+export default function StatsView(props: { paused: boolean }) {
+  const { tick, ref } = createTicker(READING_MS, LIVE_READINGS, () => !props.paused);
   const cpu = createMemo(() => CPU.slice(tick(), tick() + BAR_COUNT));
   const memory = createMemo(() => MEMORY.slice(tick(), tick() + BAR_COUNT));
   const memoryUsed = () => `${((last(memory()) / 100) * HOST_MEMORY_GB).toFixed(2)} GB`;

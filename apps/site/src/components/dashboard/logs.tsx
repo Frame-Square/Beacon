@@ -38,6 +38,14 @@ const SCRIPT: ReadonlyArray<[time: string, level: Level, message: string]> = [
   ['14:02:58', 'warn', 'rate limit reached for 172.18.0.1'],
   ['14:03:02', 'info', 'GET /products/2087 200 7ms'],
   ['14:03:05', 'info', 'GET /healthz 200 1ms'],
+  ['14:03:09', 'info', 'GET /products 200 8ms'],
+  ['14:03:12', 'info', 'POST /checkout 201 118ms'],
+  ['14:03:16', 'info', 'GET /orders/5522 200 11ms'],
+  ['14:03:21', 'warn', 'slow query on products took 540ms'],
+  ['14:03:21', 'info', 'GET /products?page=4 200 552ms'],
+  ['14:03:27', 'info', 'GET /products/1184 200 6ms'],
+  ['14:03:30', 'info', 'POST /cart 201 9ms'],
+  ['14:03:35', 'info', 'GET /healthz 200 1ms'],
 ];
 
 const LINES: LogLine[] = SCRIPT.map(([time, level, message], i) => ({
@@ -47,19 +55,22 @@ const LINES: LogLine[] = SCRIPT.map(([time, level, message], i) => ({
   message: `[${level}] ${message}`,
 }));
 
-const INITIAL_LINES = 13;
+/* Enough to fill each window before new lines start to arrive. */
+const INITIAL_LINES = 20;
+const INITIAL_LINES_COMPACT = 13;
 const LINE_INTERVAL_MS = 1400;
 
 /** `compact` hides the date, for windows too narrow to fit it. */
-export default function LogsView(props: { compact?: boolean }) {
-  const { tick, ref } = createTicker(LINE_INTERVAL_MS, LINES.length - INITIAL_LINES);
-  const count = () => (prefersReducedMotion() ? LINES.length : INITIAL_LINES + tick());
+export default function LogsView(props: { compact?: boolean; paused?: boolean }) {
+  const initialLines = props.compact ? INITIAL_LINES_COMPACT : INITIAL_LINES;
+  const { tick, ref } = createTicker(LINE_INTERVAL_MS, LINES.length - initialLines, () => !props.paused);
+  const count = () => (prefersReducedMotion() ? LINES.length : initialLines + tick());
 
   return (
     <div ref={ref} class="absolute inset-0 flex flex-col justify-end p-2 sm:p-3">
       <For each={LINES.slice(0, count())}>
         {(line) => (
-          <div class={['flex shrink-0 items-start py-1 leading-snug', line.index > INITIAL_LINES ? 'log-new' : '']}>
+          <div class={['flex shrink-0 items-start py-1 leading-snug', line.index > initialLines ? 'log-new' : '']}>
             <span class="hidden w-8 shrink-0 pr-2 text-right text-xs text-neutral-500 tabular-nums sm:block">
               {line.index}.
             </span>

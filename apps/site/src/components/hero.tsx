@@ -6,10 +6,10 @@ import { ChevronIcon, GitHubIcon } from './icons';
 import TabList from './tabList';
 
 const VIEWS: ReadonlyArray<{ value: DashboardView; label: string }> = [
+  { value: 'info', label: 'Info' },
   { value: 'stats', label: 'Stats' },
   { value: 'logs', label: 'Logs' },
   { value: 'processes', label: 'Processes' },
-  { value: 'info', label: 'Info' },
 ];
 
 export default function Hero() {
@@ -45,7 +45,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <div class="enter-window mx-auto max-w-[1120px] px-3 pt-14 pb-16 sm:px-10 sm:pt-20 sm:pb-28">
+      <div class="enter-window mx-auto max-w-[1400px] px-3 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-28">
         <div class="mx-auto mb-4 w-fit rounded-full border border-white/10 bg-base/90 p-1">
           <TabList label="Dashboard views" idPrefix="view" tabs={VIEWS} value={view()} onChange={setView} />
         </div>

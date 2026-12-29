@@ -1,4 +1,5 @@
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
+import { createTabIndicator } from '../motion';
 
 interface TabListProps<T extends string> {
   label: string;
@@ -10,6 +11,8 @@ interface TabListProps<T extends string> {
 }
 
 export default function TabList<T extends string>(props: TabListProps<T>) {
+  const indicator = createTabIndicator(() => props.value);
+
   const onKeyDown = (event: KeyboardEvent & { currentTarget: HTMLElement }) => {
     const last = props.tabs.length - 1;
     const current = props.tabs.findIndex((tab) => tab.value === props.value);
@@ -27,20 +30,30 @@ export default function TabList<T extends string>(props: TabListProps<T>) {
   };
 
   return (
-    <div role="tablist" aria-label={props.label} class="flex gap-1" onKeyDown={onKeyDown}>
+    <div
+      ref={indicator.ref}
+      role="tablist"
+      aria-label={props.label}
+      class="relative flex gap-1"
+      onKeyDown={onKeyDown}
+    >
+      <Show when={indicator.style()}>
+        {(style) => <span aria-hidden="true" class="tab-indicator rounded-full" style={style()} />}
+      </Show>
       <For each={props.tabs}>
         {(tab) => (
           <button
             type="button"
             role="tab"
+            data-tab={tab.value}
             id={`${props.idPrefix}-${tab.value}`}
             aria-selected={props.value === tab.value ? 'true' : 'false'}
             aria-controls={`${props.idPrefix}-panel`}
             tabindex={props.value === tab.value ? 0 : -1}
             onClick={() => props.onChange(tab.value)}
             class={[
-              'rounded-full px-3 py-1.5 text-sm transition-colors sm:px-4',
-              props.value === tab.value ? 'bg-raised text-ink' : 'text-muted hover:text-ink',
+              'relative rounded-full px-3 py-1.5 text-sm transition-colors duration-300 sm:px-4',
+              props.value === tab.value ? 'text-ink' : 'text-muted hover:text-ink',
             ]}
           >
             {tab.label}
