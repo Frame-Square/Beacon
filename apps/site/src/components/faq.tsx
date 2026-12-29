@@ -81,10 +81,10 @@ export default function FAQ() {
       aria-labelledby="faq-title"
       class="grid gap-10 border-t border-line px-5 py-20 sm:px-10 sm:py-32 lg:grid-cols-[1fr_1.35fr] lg:gap-16"
     >
-      <h2 id="faq-title" class="heading">
+      <h2 data-reveal id="faq-title" class="heading">
         Questions
       </h2>
-      <div class="divide-y divide-line border-y border-line">
+      <div data-reveal class="divide-y divide-line border-y border-line">
         {FAQS.map((faq, index) => (
           <details class="faq-item" name="faq" open={index === 0}>
             <summary class="flex list-none items-center justify-between gap-6 py-5 text-lg font-medium tracking-tight">

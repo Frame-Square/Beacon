@@ -1,5 +1,4 @@
 import { createSignal } from 'solid-js';
-import { LINKS } from '../links';
 import TabList from './tabList';
 
 type Method = 'docker' | 'compose' | 'source';
@@ -30,6 +29,14 @@ cd Beacon
 just prod-up`,
 };
 
+/* Defaults from the Dockerfile and apps/server/src/global/config.rs. */
+const SETTINGS = [
+  { name: 'BEACON_PORT', value: '8000', about: 'Port the server listens on' },
+  { name: 'BEACON_HOST', value: '0.0.0.0', about: 'Network interface to bind to' },
+  { name: 'BEACON_DOCKER_SOCKET', value: '/var/run/docker.sock', about: 'Path to the Docker socket' },
+  { name: 'BEACON_DOCKER_API_VERSION', value: 'v1.51', about: 'Docker Engine API version to use' },
+];
+
 const COPIED_MS = 2000;
 
 export default function QuickStart() {
@@ -52,7 +59,7 @@ export default function QuickStart() {
       aria-labelledby="quickstart-title"
       class="grid gap-12 border-t border-line px-5 py-20 sm:px-10 sm:py-32 lg:grid-cols-[1fr_1.35fr] lg:gap-16"
     >
-      <div>
+      <div data-reveal>
         <h2 id="quickstart-title" class="heading">
           Start with one command
         </h2>
@@ -66,19 +73,10 @@ export default function QuickStart() {
           >
             localhost:8000
           </a>
-          . Port, socket path and API version can be changed with{' '}
-          <a
-            href={LINKS.docs}
-            target="_blank"
-            rel="noopener"
-            class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent"
-          >
-            environment variables
-          </a>
-          .
+          . There is nothing to configure first.
         </p>
       </div>
-      <div class="min-w-0 self-start overflow-hidden rounded-2xl border border-line bg-[#111113]">
+      <div data-reveal class="min-w-0 self-start overflow-hidden rounded-2xl border border-line bg-[#111113]">
         <div class="flex items-center justify-between border-b border-line p-2">
           <TabList label="Install method" idPrefix="install" tabs={METHODS} value={method()} onChange={setMethod} />
           <button
@@ -98,6 +96,18 @@ export default function QuickStart() {
         >
           <pre><code>{SNIPPETS[method()]}</code></pre>
         </div>
+      </div>
+      <div class="lg:col-span-2" data-reveal>
+        <h3 class="text-xl font-medium tracking-tight">Change the defaults if you need to</h3>
+        <dl class="mt-6 border-t border-line">
+          {SETTINGS.map((setting) => (
+            <div class="grid gap-x-6 gap-y-1 border-b border-line py-4 sm:grid-cols-[1.2fr_1fr_1.2fr]">
+              <dt class="font-mono text-sm break-all">{setting.name}</dt>
+              <dd class="font-mono text-sm break-all text-orange-300">{setting.value}</dd>
+              <dd class="text-sm text-muted">{setting.about}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
