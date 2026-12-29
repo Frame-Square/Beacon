@@ -1,80 +1,99 @@
-import { createSignal } from 'solid-js';
+import type { JSX } from '@solidjs/web/jsx-runtime';
+import { LINKS } from '../links';
+import { PlusIcon } from './icons';
+
+const Code = (props: { children: string }) => (
+  <code class="rounded bg-raised px-1.5 py-0.5 text-[0.92em] break-words text-ink">{props.children}</code>
+);
+
+const FAQS: ReadonlyArray<{ question: string; answer: () => JSX.Element }> = [
+  {
+    question: 'What access does Beacon need?',
+    answer: () => (
+      <>
+        It needs the Docker socket, <Code>/var/run/docker.sock</Code>. That gives it full control of
+        Docker on that machine, which is how it can start, stop and delete containers as well as
+        read them.
+      </>
+    ),
+  },
+  {
+    question: 'Does it have a login?',
+    answer: () => (
+      <>
+        No. Anyone who can reach the port can control your containers, so keep it on a trusted
+        network. To limit it to your own machine, publish the port as{' '}
+        <Code>127.0.0.1:8000:8000</Code>. To share it, put it behind a reverse proxy that handles
+        sign-in.
+      </>
+    ),
+  },
+  {
+    question: 'Does it work behind a reverse proxy?',
+    answer: () => (
+      <>
+        Yes, with Nginx, Traefik, Caddy or similar. Give it its own domain or subdomain. The
+        dashboard and its API share one origin, so there is no CORS to set up.
+      </>
+    ),
+  },
+  {
+    question: 'Does Beacon store anything?',
+    answer: () => (
+      <>
+        Only the hosts you add, in an encrypted file. Everything else is read from Docker as you
+        browse, so there is no database. To keep your hosts when you replace the container, mount a
+        volume at <Code>/app/.runtime</Code>.
+      </>
+    ),
+  },
+  {
+    question: 'Can I connect to a remote host over SSH?',
+    answer: () => (
+      <>
+        Yes, when you run Beacon from source on a machine that has an <Code>ssh</Code> client. The
+        published image doesn’t include one, so use TCP with TLS there.
+      </>
+    ),
+  },
+  {
+    question: 'Is it free and open source?',
+    answer: () => (
+      <>
+        Yes. The code is on{' '}
+        <a href={LINKS.github} target="_blank" rel="noopener" class="text-ink underline decoration-accent underline-offset-4">
+          GitHub
+        </a>
+        , and you can use, change and self-host it under its{' '}
+        <a href={LINKS.license} target="_blank" rel="noopener" class="text-ink underline decoration-accent underline-offset-4">
+          license
+        </a>
+        .
+      </>
+    ),
+  },
+];
 
 export default function FAQ() {
-  const [openIndex, setOpenIndex] = createSignal<number | null>(0);
-
-  const faqs = [
-    {
-      q: 'How is Beacon different from heavy management platforms?',
-      a: 'Traditional management platforms require external databases, user authentication layers, heavy agents, and extensive setup. Beacon is completely stateless, running as a single ultra-lightweight (< 15MB) container that connects directly to your Docker socket with instant load times.',
-    },
-    {
-      q: 'Does Beacon need an external database or Redis?',
-      a: 'No. Beacon is completely stateless. It queries the Docker Engine API directly through /var/run/docker.sock and streams logs and events in real-time. Nothing is stored on disk.',
-    },
-    {
-      q: 'Can I host Beacon behind a reverse proxy (Nginx, Traefik, Caddy)?',
-      a: 'Yes! Beacon uses relative API endpoints (/api/v1), so it works out of the box behind any reverse proxy, subpath, or custom domain without extra CORS configuration.',
-    },
-    {
-      q: 'What permissions does Beacon need?',
-      a: 'Beacon only requires read access to the Docker daemon Unix socket (/var/run/docker.sock) to inspect containers, images, volumes, and stream live events.',
-    },
-    {
-      q: 'Is Beacon free and open-source?',
-      a: 'Yes, Beacon is 100% open-source licensed under MIT. You can freely use, modify, and self-host it anywhere.',
-    },
-  ];
-
   return (
-    <section id="faq" class="py-20 md:py-28 bg-[#08090c] text-[#f5f5f7]">
-      <div class="mx-auto max-w-4xl px-6 lg:px-8">
-        <div class="text-center">
-          <div class="inline-flex items-center gap-2 rounded-sm bg-white/5 px-3 py-1 text-xs font-medium text-neutral-300">
-            <span class="size-1.5 rounded-full bg-[#ff5500]" />
-            FAQ
-          </div>
-          <h2 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Frequently Asked Questions
-          </h2>
-          <p class="mt-4 text-base text-neutral-400">
-            Common questions about running and configuring Beacon.
-          </p>
-        </div>
-
-        {/* Borderless FAQ items with smooth animation */}
-        <div class="mt-12 space-y-3">
-          {faqs.map((faq, idx) => {
-            const isOpen = () => openIndex() === idx;
-            return (
-              <div class="rounded-sm bg-[#12141a] p-5 sm:p-6 transition hover:bg-[#161822]">
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen() ? null : idx)}
-                  class="flex w-full items-center justify-between text-left cursor-pointer"
-                >
-                  <span class="text-sm sm:text-base font-semibold text-white">{faq.q}</span>
-                  <span class={`ml-4 flex size-6 shrink-0 items-center justify-center rounded-sm bg-white/10 text-neutral-300 text-xs font-bold transition-transform duration-200 ${isOpen() ? 'rotate-180' : ''}`}>
-                    {isOpen() ? '−' : '+'}
-                  </span>
-                </button>
-                <div
-                  class="grid transition-all duration-300 ease-out"
-                  style={{
-                    'grid-template-rows': isOpen() ? '1fr' : '0fr',
-                    opacity: isOpen() ? '1' : '0',
-                  }}
-                >
-                  <div class="overflow-hidden">
-                    <p class="mt-3 text-sm leading-relaxed text-neutral-400">
-                      {faq.a}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+    <section
+      id="faq"
+      aria-labelledby="faq-title"
+      class="grid gap-10 border-t border-line px-5 py-20 sm:px-10 sm:py-32 lg:grid-cols-[1fr_1.35fr] lg:gap-16"
+    >
+      <h2 id="faq-title" class="heading">
+        Questions
+      </h2>
+      <div class="divide-y divide-line border-y border-line">
+        {FAQS.map((faq, index) => (
+          <details class="faq-item" name="faq" open={index === 0}>
+            <summary class="flex list-none items-center justify-between gap-6 py-5 text-lg font-medium tracking-tight">
+              {faq.question}
+              <PlusIcon size={18} class="faq-icon text-faint transition-[rotate] duration-200" />
+            </summary>
+            <p class="max-w-[60ch] pb-6 leading-relaxed text-muted">{faq.answer()}</p>
+          </details>
+        ))}
       </div>
     </section>
   );
