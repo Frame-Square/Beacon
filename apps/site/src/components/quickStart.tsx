@@ -1,4 +1,5 @@
 import { createSignal, For } from 'solid-js';
+import CopyButton from './copyButton';
 import TabList from './tabList';
 
 type Method = 'docker' | 'compose' | 'source';
@@ -37,21 +38,8 @@ const SETTINGS = [
   { name: 'BEACON_DOCKER_API_VERSION', value: 'v1.51', about: 'Docker Engine API version to use' },
 ];
 
-const COPIED_MS = 2000;
-
 export default function QuickStart() {
   const [method, setMethod] = createSignal<Method>('docker');
-  const [copyLabel, setCopyLabel] = createSignal('Copy');
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(SNIPPETS[method()]);
-      setCopyLabel('Copied');
-    } catch {
-      setCopyLabel('Copy failed');
-    }
-    setTimeout(() => setCopyLabel('Copy'), COPIED_MS);
-  };
 
   return (
     <section
@@ -79,13 +67,7 @@ export default function QuickStart() {
       <div data-reveal class="min-w-0 self-start overflow-hidden rounded-2xl border border-line bg-[#111113]">
         <div class="flex items-center justify-between border-b border-line p-2">
           <TabList label="Install method" idPrefix="install" tabs={METHODS} value={method()} onChange={setMethod} />
-          <button
-            type="button"
-            onClick={copy}
-            class="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink sm:px-4"
-          >
-            <span aria-live="polite">{copyLabel()}</span>
-          </button>
+          <CopyButton text={SNIPPETS[method()]} class="rounded-full px-3 py-1.5 text-muted hover:text-ink sm:px-4" />
         </div>
         <div
           id="install-panel"
