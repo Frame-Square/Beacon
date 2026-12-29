@@ -1,16 +1,22 @@
-import { createSignal } from 'solid-js';
+import { createSignal, For } from 'solid-js';
+import CopyButton from './copyButton';
+import TabList from './tabList';
 
-export default function QuickStart() {
-  const [activeTab, setActiveTab] = createSignal<'cli' | 'compose' | 'just'>('cli');
-  const [copied, setCopied] = createSignal(false);
+type Method = 'docker' | 'compose' | 'source';
 
-  const snippets = {
-    cli: `docker run -d \\
+const METHODS: ReadonlyArray<{ value: Method; label: string }> = [
+  { value: 'docker', label: 'Docker' },
+  { value: 'compose', label: 'Compose' },
+  { value: 'source', label: 'Source' },
+];
+
+const SNIPPETS: Record<Method, string> = {
+  docker: `docker run -d \\
   --name beacon \\
-  -v /var/run/docker.sock:/var/run/docker.sock \\
   -p 8000:8000 \\
+  -v /var/run/docker.sock:/var/run/docker.sock \\
   ssshashank/beacon:latest`,
-    compose: `services:
+  compose: `services:
   beacon:
     image: ssshashank/beacon:latest
     container_name: beacon
@@ -19,108 +25,74 @@ export default function QuickStart() {
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     restart: unless-stopped`,
-    just: `# Production deployment (single container)
-just prod-up
+  source: `git clone https://github.com/ssshashank/Beacon.git
+cd Beacon
+just prod-up`,
+};
 
-# Stop production
-just prod-down
+/* Defaults from the Dockerfile and apps/server/src/global/config.rs. */
+const SETTINGS = [
+  { name: 'BEACON_PORT', value: '8000', about: 'Port the server listens on' },
+  { name: 'BEACON_HOST', value: '0.0.0.0', about: 'Network interface to bind to' },
+  { name: 'BEACON_DOCKER_SOCKET', value: '/var/run/docker.sock', about: 'Path to the Docker socket' },
+  { name: 'BEACON_DOCKER_API_VERSION', value: 'v1.51', about: 'Docker Engine API version to use' },
+];
 
-# View logs
-just prod-logs`,
-  };
-
-  const copyCode = () => {
-    navigator.clipboard.writeText(snippets[activeTab()]);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+export default function QuickStart() {
+  const [method, setMethod] = createSignal<Method>('docker');
 
   return (
-    <section id="quickstart" class="py-20 md:py-28 bg-[#08090c] text-[#f5f5f7]">
-      <div class="mx-auto max-w-7xl px-6 lg:px-8">
-        <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-sm bg-white/5 px-3 py-1 text-xs font-medium text-neutral-300">
-            <span class="size-1.5 rounded-full bg-[#ff5500]" />
-            Deployment
-          </div>
-          <h2 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Start monitoring in less than 30 seconds
-          </h2>
-          <p class="mt-4 text-base text-neutral-400">
-            Choose your preferred command. Beacon starts with smart defaults out of the box.
-          </p>
+    <section
+      id="quickstart"
+      aria-labelledby="quickstart-title"
+      class="grid gap-12 border-t border-line px-5 py-20 sm:px-10 sm:py-32 lg:grid-cols-[1fr_1.35fr] lg:gap-16"
+    >
+      <div data-reveal>
+        <h2 id="quickstart-title" class="heading">
+          Start with one command
+        </h2>
+        <p class="mt-5 max-w-[28rem] text-lg leading-relaxed text-muted">
+          Run it on any machine with Docker, then open{' '}
+          <a
+            href="http://localhost:8000"
+            target="_blank"
+            rel="noopener"
+            class="text-ink underline decoration-accent underline-offset-4"
+          >
+            localhost:8000
+          </a>
+          . There is nothing to configure first.
+        </p>
+      </div>
+      <div data-reveal class="min-w-0 self-start overflow-hidden rounded-2xl border border-line bg-[#111113]">
+        <div class="flex items-center justify-between border-b border-line p-2">
+          <TabList label="Install method" idPrefix="install" tabs={METHODS} value={method()} onChange={setMethod} />
+          <CopyButton text={SNIPPETS[method()]} class="rounded-full px-3 py-1.5 text-muted hover:text-ink sm:px-4" />
         </div>
-
-        {/* Integrated Terminal Card without outline borders */}
-        <div class="mt-12 overflow-hidden rounded-sm bg-[#12141a] shadow-2xl">
-          <div class="flex items-center justify-between bg-[#0a0b0f] px-4 py-2.5">
-            <div class="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveTab('cli')}
-                class={`rounded-xs px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  activeTab() === 'cli'
-                    ? 'bg-white text-neutral-950 font-semibold'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Docker CLI
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('compose')}
-                class={`rounded-xs px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  activeTab() === 'compose'
-                    ? 'bg-white text-neutral-950 font-semibold'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Docker Compose
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('just')}
-                class={`rounded-xs px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  activeTab() === 'just'
-                    ? 'bg-white text-neutral-950 font-semibold'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Justfile
-              </button>
+        <div
+          id="install-panel"
+          role="tabpanel"
+          aria-labelledby={`install-${method()}`}
+          tabindex="0"
+          class="min-h-[13rem] overflow-x-auto p-5 font-mono text-[13px] leading-7 -outline-offset-2 sm:p-6 sm:text-sm sm:leading-7"
+        >
+          {/* Recreated for each method so the snippet fades in. */}
+          <For each={[method()]}>
+            {(current) => <pre class="fade-in"><code>{SNIPPETS[current]}</code></pre>}
+          </For>
+        </div>
+      </div>
+      <div class="lg:col-span-2" data-reveal>
+        <h3 class="text-xl font-medium tracking-tight">Change the defaults if you need to</h3>
+        <dl class="mt-6 border-t border-line">
+          {SETTINGS.map((setting) => (
+            <div class="grid gap-x-6 gap-y-1 border-b border-line py-4 sm:grid-cols-[1.2fr_1fr_1.2fr]">
+              <dt class="font-mono text-sm break-all">{setting.name}</dt>
+              <dd class="font-mono text-sm break-all text-orange-300">{setting.value}</dd>
+              <dd class="text-sm text-muted">{setting.about}</dd>
             </div>
-            <button
-              type="button"
-              onClick={copyCode}
-              class="rounded-xs bg-white/10 px-3 py-1 text-xs font-medium text-neutral-200 hover:bg-white/20 active:scale-95 transition cursor-pointer"
-            >
-              {copied() ? 'Copied! ✓' : 'Copy'}
-            </button>
-          </div>
-          <div class="p-6 overflow-x-auto bg-[#07080b]">
-            <pre class="font-mono text-xs leading-relaxed text-blue-200">
-              <code>{snippets[activeTab()]}</code>
-            </pre>
-          </div>
-        </div>
-
-        {/* Live notification pill */}
-        <div class="mt-6 flex items-center justify-between rounded-sm bg-emerald-500/10 px-5 py-3.5 text-xs text-neutral-300">
-          <div class="flex items-center gap-2.5">
-            <span class="size-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>
-              Open{' '}
-              <a
-                href="http://localhost:8000"
-                target="_blank"
-                class="font-mono font-semibold text-emerald-400 underline hover:text-emerald-300"
-              >
-                http://localhost:8000
-              </a>{' '}
-              in your browser once started
-            </span>
-          </div>
-        </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
