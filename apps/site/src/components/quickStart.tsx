@@ -1,16 +1,22 @@
 import { createSignal } from 'solid-js';
+import { LINKS } from '../links';
+import TabList from './tabList';
 
-export default function QuickStart() {
-  const [activeTab, setActiveTab] = createSignal<'cli' | 'compose' | 'just'>('cli');
-  const [copied, setCopied] = createSignal(false);
+type Method = 'docker' | 'compose' | 'source';
 
-  const snippets = {
-    cli: `docker run -d \\
+const METHODS: ReadonlyArray<{ value: Method; label: string }> = [
+  { value: 'docker', label: 'Docker' },
+  { value: 'compose', label: 'Compose' },
+  { value: 'source', label: 'Source' },
+];
+
+const SNIPPETS: Record<Method, string> = {
+  docker: `docker run -d \\
   --name beacon \\
-  -v /var/run/docker.sock:/var/run/docker.sock \\
   -p 8000:8000 \\
+  -v /var/run/docker.sock:/var/run/docker.sock \\
   ssshashank/beacon:latest`,
-    compose: `services:
+  compose: `services:
   beacon:
     image: ssshashank/beacon:latest
     container_name: beacon
@@ -19,107 +25,78 @@ export default function QuickStart() {
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     restart: unless-stopped`,
-    just: `# Production deployment (single container)
-just prod-up
+  source: `git clone https://github.com/ssshashank/Beacon.git
+cd Beacon
+just prod-up`,
+};
 
-# Stop production
-just prod-down
+const COPIED_MS = 2000;
 
-# View logs
-just prod-logs`,
-  };
+export default function QuickStart() {
+  const [method, setMethod] = createSignal<Method>('docker');
+  const [copyLabel, setCopyLabel] = createSignal('Copy');
 
-  const copyCode = () => {
-    navigator.clipboard.writeText(snippets[activeTab()]);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(SNIPPETS[method()]);
+      setCopyLabel('Copied');
+    } catch {
+      setCopyLabel('Copy failed');
+    }
+    setTimeout(() => setCopyLabel('Copy'), COPIED_MS);
   };
 
   return (
-    <section id="quickstart" class="py-20 md:py-28 bg-[#08090c] text-[#f5f5f7]">
-      <div class="mx-auto max-w-7xl px-6 lg:px-8">
-        <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-sm bg-white/5 px-3 py-1 text-xs font-medium text-neutral-300">
-            <span class="size-1.5 rounded-full bg-[#ff5500]" />
-            Deployment
-          </div>
-          <h2 class="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Start monitoring in less than 30 seconds
-          </h2>
-          <p class="mt-4 text-base text-neutral-400">
-            Choose your preferred command. Beacon starts with smart defaults out of the box.
-          </p>
+    <section
+      id="quickstart"
+      aria-labelledby="quickstart-title"
+      class="grid gap-12 border-t border-line px-5 py-20 sm:px-10 sm:py-32 lg:grid-cols-[1fr_1.35fr] lg:gap-16"
+    >
+      <div>
+        <h2 id="quickstart-title" class="heading">
+          Start with one command
+        </h2>
+        <p class="mt-5 max-w-[28rem] text-lg leading-relaxed text-muted">
+          Run it on any machine with Docker, then open{' '}
+          <a
+            href="http://localhost:8000"
+            target="_blank"
+            rel="noopener"
+            class="text-ink underline decoration-accent underline-offset-4"
+          >
+            localhost:8000
+          </a>
+          . Port, socket path and API version can be changed with{' '}
+          <a
+            href={LINKS.docs}
+            target="_blank"
+            rel="noopener"
+            class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent"
+          >
+            environment variables
+          </a>
+          .
+        </p>
+      </div>
+      <div class="min-w-0 self-start overflow-hidden rounded-2xl border border-line bg-[#111113]">
+        <div class="flex items-center justify-between border-b border-line p-2">
+          <TabList label="Install method" idPrefix="install" tabs={METHODS} value={method()} onChange={setMethod} />
+          <button
+            type="button"
+            onClick={copy}
+            class="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink sm:px-4"
+          >
+            <span aria-live="polite">{copyLabel()}</span>
+          </button>
         </div>
-
-        {/* Integrated Terminal Card without outline borders */}
-        <div class="mt-12 overflow-hidden rounded-sm bg-[#12141a] shadow-2xl">
-          <div class="flex items-center justify-between bg-[#0a0b0f] px-4 py-2.5">
-            <div class="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveTab('cli')}
-                class={`rounded-xs px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  activeTab() === 'cli'
-                    ? 'bg-white text-neutral-950 font-semibold'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Docker CLI
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('compose')}
-                class={`rounded-xs px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  activeTab() === 'compose'
-                    ? 'bg-white text-neutral-950 font-semibold'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Docker Compose
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('just')}
-                class={`rounded-xs px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  activeTab() === 'just'
-                    ? 'bg-white text-neutral-950 font-semibold'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Justfile
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={copyCode}
-              class="rounded-xs bg-white/10 px-3 py-1 text-xs font-medium text-neutral-200 hover:bg-white/20 active:scale-95 transition cursor-pointer"
-            >
-              {copied() ? 'Copied! ✓' : 'Copy'}
-            </button>
-          </div>
-          <div class="p-6 overflow-x-auto bg-[#07080b]">
-            <pre class="font-mono text-xs leading-relaxed text-blue-200">
-              <code>{snippets[activeTab()]}</code>
-            </pre>
-          </div>
-        </div>
-
-        {/* Live notification pill */}
-        <div class="mt-6 flex items-center justify-between rounded-sm bg-emerald-500/10 px-5 py-3.5 text-xs text-neutral-300">
-          <div class="flex items-center gap-2.5">
-            <span class="size-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>
-              Open{' '}
-              <a
-                href="http://localhost:8000"
-                target="_blank"
-                class="font-mono font-semibold text-emerald-400 underline hover:text-emerald-300"
-              >
-                http://localhost:8000
-              </a>{' '}
-              in your browser once started
-            </span>
-          </div>
+        <div
+          id="install-panel"
+          role="tabpanel"
+          aria-labelledby={`install-${method()}`}
+          tabindex="0"
+          class="min-h-[13rem] overflow-x-auto p-5 font-mono text-[13px] leading-7 -outline-offset-2 sm:p-6 sm:text-sm sm:leading-7"
+        >
+          <pre><code>{SNIPPETS[method()]}</code></pre>
         </div>
       </div>
     </section>
